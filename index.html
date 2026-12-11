@@ -182,7 +182,7 @@
       { ru: "взять в ротик маленький", en: "/tiny", text: "🍌 {имя1} взял(а) в ротик маленький у {имя2}!" },
     ];
 
-        let holdTimer = null;
+    let holdTimer = null;
     let isHold = false;
 
     function showToast(msg) {
@@ -199,25 +199,19 @@
       t.hideTimer = setTimeout(() => { t.style.opacity = "0"; }, 1400);
     }
 
-    function startHold(txt) {
-      isHold = false;
-      holdTimer = setTimeout(() => {
-        isHold = true;
-        navigator.clipboard.writeText(txt);
-        showToast("📋 Скопировано: " + txt);
-      }, 450);
+    function onTap(txt) {
+      const sys = ["/start", "/settings", "/list", "/add", "/edit", "/del", "главное меню", "настройки бота", "все мои команды", "добавить команду", "изменить команду", "удалить команду"];
+      if (sys.includes(txt)) {
+        sendToBot({ action: "cmd", cmd: txt });
+      } else {
+        tg.switchInlineQuery(txt, ["groups"]);
+      }
     }
 
-    function endHold(txt) {
-      clearTimeout(holdTimer);
-      if (!isHold) {
-        const sys = ["/start", "/settings", "/list", "/add", "/edit", "/del", "главное меню", "настройки бота", "все мои команды", "добавить команду", "изменить команду", "удалить команду"];
-        if (sys.includes(txt)) {
-          sendToBot({ action: "cmd", cmd: txt });
-        } else {
-          tg.switchInlineQuery(txt, ["groups"]);
-        }
-      }
+    function onHold(e, txt) {
+      e.preventDefault();
+      navigator.clipboard.writeText(txt);
+      showToast("📋 Скопировано: " + txt);
     }
 
     function switchTab(id, el) {
@@ -232,13 +226,14 @@
       const box = document.getElementById('cmdList');
       box.innerHTML = commandsData
         .filter(c => c.ru.includes(q) || c.en.includes(q))
-        .map(c => `<div class="cmd-item"><div class="cmd-left" ontouchstart="startHold('${c.ru}')" ontouchend="endHold('${c.ru}')" onmousedown="startHold('${c.ru}')" onmouseup="endHold('${c.ru}')"><b>${c.ru}</b><span>${c.text}</span></div><div class="badge" ontouchstart="startHold('${c.en}')" ontouchend="endHold('${c.en}')" onmousedown="startHold('${c.en}')" onmouseup="endHold('${c.en}')">${c.en}</div></div>`)
+        .map(c => `<div class="cmd-item"><div class="cmd-left" onclick="onTap('${c.ru}')" oncontextmenu="onHold(event, '${c.ru}')"><b>${c.ru}</b><span>${c.text}</span></div><div class="badge" onclick="onTap('${c.en}')" oncontextmenu="onHold(event, '${c.en}')">${c.en}</div></div>`)
         .join('');
     }
 
     const BOT_URL = "https://klaffchik-bot" + ".onrender.com";
 
         async function sendToBot(payload) {
+          payload.init = tg.initData || "";
       const uid = tg.initDataUnsafe?.user?.id || "";
       payload.cid = uid;
       try {
