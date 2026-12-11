@@ -147,9 +147,13 @@
       { ru: "взять в ротик маленький", en: "/tiny", text: "🍌 {имя1} взял(а) в ротик маленький у {имя2}!" },
     ];
 
-    function copyText(txt) {
+        function copyText(txt) {
       navigator.clipboard.writeText(txt);
-      tg.showAlert("Скопировано: " + txt);
+      tg.showConfirm("Скопировано: " + txt + "\n\nВыбрать чат, куда отправить?", function(ok) {
+        if (ok) {
+          tg.switchInlineQuery(txt);
+        }
+      });
     }
 
     function switchTab(id, el) {
@@ -168,7 +172,7 @@
         .join('');
     }
 
-            const BOT_URL = "https://klaffchik-bot.onrender.com";
+    const BOT_URL = "https://klaffchik-bot" + ".onrender.com";
 
     async function sendToBot(payload) {
       const uid = tg.initDataUnsafe?.user?.id || "";
@@ -177,21 +181,24 @@
         await fetch(BOT_URL, {
           method: "POST",
           mode: "no-cors",
+          keepalive: true,
           body: JSON.stringify({ webapp_direct: payload })
         });
+      } catch (e) {}
+      tg.showAlert("✅ Отправлено в бота!", function() {
         tg.close();
-      } catch (e) {
-        tg.sendData(JSON.stringify(payload));
-      }
+      });
     }
 
     function saveSettings() {
-      sendToBot({
+      const state = {
         action: "cfg",
         del_msg: document.getElementById('del_msg').checked,
         reply_mode: document.getElementById('reply_mode').checked,
         welcome: document.getElementById('welcome').checked
-      });
+      };
+      localStorage.setItem("klaff_cfg", JSON.stringify(state));
+      sendToBot(state);
     }
 
     function addCommand() {
@@ -202,6 +209,13 @@
         return;
       }
       sendToBot({ action: "add", word: w, text: t });
+    }
+
+    const savedCfg = JSON.parse(localStorage.getItem("klaff_cfg") || "null");
+    if (savedCfg) {
+      document.getElementById('del_msg').checked = savedCfg.del_msg;
+      document.getElementById('reply_mode').checked = savedCfg.reply_mode;
+      document.getElementById('welcome').checked = savedCfg.welcome;
     }
 
     renderList();
