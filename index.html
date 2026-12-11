@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Бот Клаффчика — Панель управления</title>
+  <script>document.write('<script src="https://telegram.org' + '/js/telegram-web-app.js"><\/script>');</script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #18181b);
+      --sec-bg: var(--tg-theme-secondary-bg-color, #27272a);
+      --text: var(--tg-theme-text-color, #f4f4f5);
+      --hint: var(--tg-theme-hint-color, #a1a1aa);
+      --btn: var(--tg-theme-button-color, #3b82f6);
+      --btn-text: var(--tg-theme-button-text-color, #ffffff);
+      --border: rgba(128, 128, 128, 0.15);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 84px; -webkit-tap-highlight-color: transparent; }
+    .header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .avatar { width: 48px; height: 48px; border-radius: 14px; background: var(--btn); color: var(--btn-text); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; flex-shrink: 0; }
+    .title h1 { font-size: 18px; font-weight: 700; }
+    .title p { font-size: 13px; color: var(--hint); margin-top: 2px; }
+    .tabs { display: flex; background: var(--sec-bg); padding: 4px; border-radius: 12px; margin-bottom: 16px; gap: 4px; }
+    .tab { flex: 1; text-align: center; padding: 8px 4px; font-size: 13px; font-weight: 600; border-radius: 9px; cursor: pointer; color: var(--hint); transition: 0.2s; }
+    .tab.active { background: var(--bg); color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+    .section { display: none; }
+    .section.active { display: block; }
+    .card { background: var(--sec-bg); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .row:last-child { border-bottom: none; padding-bottom: 0; }
+    .row:first-child { padding-top: 0; }
+    .row-info span { display: block; font-size: 15px; font-weight: 500; }
+    .row-info small { color: var(--hint); font-size: 12px; }
+    .switch { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; inset: 0; background: rgba(128,128,128,0.3); border-radius: 26px; transition: 0.25s; }
+    .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.25s; }
+    input:checked + .slider { background: var(--btn); }
+    input:checked + .slider:before { transform: translateX(20px); }
+    .search { width: 100%; background: var(--sec-bg); border: 1px solid var(--border); color: var(--text); padding: 11px 14px; border-radius: 12px; font-size: 14px; margin-bottom: 12px; outline: none; }
+    .cmd-item { background: var(--sec-bg); border-radius: 12px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .cmd-left b { font-size: 15px; display: block; }
+    .cmd-left span { font-size: 12px; color: var(--hint); }
+    .badge { background: rgba(59, 130, 246, 0.15); color: var(--btn); padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; flex-shrink: 0; }
+    .input-group { margin-bottom: 12px; }
+    .input-group label { display: block; font-size: 13px; color: var(--hint); margin-bottom: 6px; }
+    .input-group input { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 11px 12px; border-radius: 10px; font-size: 14px; outline: none; }
+    .btn { width: 100%; background: var(--btn); color: var(--btn-text); border: none; padding: 13px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 4px; }
+    .btn:active { opacity: 0.85; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="avatar">❄️</div>
+    <div class="title">
+      <h1>Бот Клаффчика</h1>
+      <p>Панель управления и RP-команды</p>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('settings', this)">⚙️ Настройки</div>
+    <div class="tab" onclick="switchTab('commands', this)">📋 Команды</div>
+    <div class="tab" onclick="switchTab('add', this)">➕ Создать</div>
+  </div>
+  <div id="settings" class="section active">
+    <div class="card">
+      <div class="row">
+        <div class="row-info">
+          <span>🧹 Удалять слово-команду</span>
+          <small>Бот удалит твоё сообщение после срабатывания</small>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="del_msg">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="row">
+        <div class="row-info">
+          <span>↩️ Отвечать реплаем</span>
+          <small>Отправлять ответ с привязкой к сообщению цели</small>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="reply_mode" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="row">
+        <div class="row-info">
+          <span>👋 Приветствовать новичков</span>
+          <small>Автоматически встречать новых участников чата</small>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="welcome" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+    <button class="btn" onclick="saveSettings()">💾 Применить настройки в боте</button>
+  </div>
+
+  <div id="commands" class="section">
+    <input type="text" class="search" id="searchInput" placeholder="🔍 Поиск команды (например: обнять, hug)..." oninput="renderList()">
+    <div id="cmdList"></div>
+  </div>
+
+  <div id="add" class="section">
+    <div class="card">
+      <div class="input-group">
+        <label>Слово-команда (русское без слэша или английское для /)</label>
+        <input type="text" id="newWord" placeholder="Например: погладить">
+      </div>
+      <div class="input-group">
+        <label>Текст ответа (используй {имя1} и {имя2})</label>
+        <input type="text" id="newText" placeholder="Например: 🥰 {имя1} нежно погладил(а) {имя2}!">
+      </div>
+      <button class="btn" onclick="addCommand()">➕ Сохранить команду в боте</button>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+    tg.ready();
+
+    const commandsData = [
+      { ru: "плюнуть", en: "/spit", text: "💦 {имя1} смачно плюнул(а) в {имя2} 💦!" },
+      { ru: "обнять", en: "/hug", text: "🫂 {имя1} обнял(а) {имя2}!" },
+      { ru: "крепко обнять", en: "/hug2", text: "🤗 {имя1} крепко-крепко обнял(а) {имя2} 🤍!" },
+      { ru: "поцеловать", en: "/kiss", text: "💋 {имя1} поцеловал(а) {имя2}!" },
+      { ru: "ударить", en: "/hit", text: "🤜 {имя1} со всей силы ударил(а) {имя2} 🤛!" },
+      { ru: "похвалить", en: "/praise", text: "✨ {имя1} похвалил(а) {имя2}!" },
+      { ru: "поддержать", en: "/support", text: "🤝 {имя1} поддержал(а) {имя2}!" },
+      { ru: "облизать", en: "/lick", text: "💦 {имя1} сочно облизал(а) {имя2} 👅!" },
+      { ru: "уебать", en: "/slap", text: "{имя1} уебал(а) по морде {имя2} 👊!" },
+      { ru: "отношения", en: "/frship", text: "💐 {имя1} вступил(а) в отношения с {имя2} ❤️!" },
+      { ru: "парень", en: "/bf", text: "👩‍❤️‍👨 {имя1} сделал(а) парнем {имя2} 👨‍❤️‍👨!" },
+      { ru: "убить", en: "/kill", text: "🔪 {имя1} убил(а) {имя2} 💀!" },
+      { ru: "прострелить колени", en: "/knees", text: "🔫 {имя1} прострелил(а) колени {имя2} 🔫!" },
+      { ru: "пнуть", en: "/kick", text: "👟 {имя1} пнул(а) {имя2} 🦶!" },
+      { ru: "отсосать", en: "/minet", text: "👄 {имя1} отсосал(а) у {имя2}!" },
+      { ru: "отлизать", en: "/kuni", text: "👅 {имя1} отлизал(а) {имя2}!" },
+      { ru: "трахнуть", en: "/trah", text: "❤️‍🔥 {имя1} трахнул(а) {имя2}!" },
+      { ru: "выебать", en: "/vyeb", text: "🔥 {имя1} выебал(а) {имя2}!" },
+      { ru: "принудить к сексу", en: "/sex", text: "🔞 {имя1} принудил(а) к сексу {имя2}!" },
+      { ru: "взять в ротик большой", en: "/big", text: "🍆 {имя1} взял(а) в ротик большой у {имя2}!" },
+      { ru: "взять в ротик маленький", en: "/tiny", text: "🍌 {имя1} взял(а) в ротик маленький у {имя2}!" },
+    ];
+
+    function copyText(txt) {
+      navigator.clipboard.writeText(txt);
+      tg.showAlert("Скопировано: " + txt);
+    }
+
+    function switchTab(id, el) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById(id).classList.add('active');
+    }
+
+    function renderList() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const box = document.getElementById('cmdList');
+      box.innerHTML = commandsData
+        .filter(c => c.ru.includes(q) || c.en.includes(q))
+        .map(c => `<div class="cmd-item"><div class="cmd-left" onclick="copyText('${c.ru}')"><b>${c.ru}</b><span>${c.text}</span></div><div class="badge" onclick="copyText('${c.en}')">${c.en}</div></div>`)
+        .join('');
+    }
+
+    function saveSettings() {
+      const payload = {
+        action: "cfg",
+        del_msg: document.getElementById('del_msg').checked,
+        reply_mode: document.getElementById('reply_mode').checked,
+        welcome: document.getElementById('welcome').checked
+      };
+      tg.sendData(JSON.stringify(payload));
+    }
+
+    function addCommand() {
+      const w = document.getElementById('newWord').value.trim().toLowerCase();
+      const t = document.getElementById('newText').value.trim();
+      if (!w || !t) {
+        tg.showAlert("Заполни оба поля!");
+        return;
+      }
+      tg.sendData(JSON.stringify({ action: "add", word: w, text: t }));
+    }
+
+    renderList();
+  </script>
+</body>
+</html>
