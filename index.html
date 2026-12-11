@@ -168,18 +168,31 @@
         .join('');
     }
 
-        function saveSettings() {
-      const payload = {
+            const BOT_URL = "https://klaffchik-bot.onrender.com";
+
+    async function sendToBot(payload) {
+      const uid = tg.initDataUnsafe?.user?.id || "";
+      payload.cid = uid;
+      try {
+        await fetch(BOT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify({ webapp_direct: payload })
+        });
+        tg.close();
+      } catch (e) {
+        tg.sendData(JSON.stringify(payload));
+      }
+    }
+
+    function saveSettings() {
+      sendToBot({
         action: "cfg",
         del_msg: document.getElementById('del_msg').checked,
         reply_mode: document.getElementById('reply_mode').checked,
         welcome: document.getElementById('welcome').checked
-      };
-      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData !== "") {
-        tg.showAlert("Открой панель через нижнюю кнопку «🎛 Открыть панель управления» после команды /start, чтобы сохранить!");
-      } else if (window.Telegram && window.Telegram.WebApp) {
-        tg.sendData(JSON.stringify(payload));
-      }
+      });
+    }
 
     function addCommand() {
       const w = document.getElementById('newWord').value.trim().toLowerCase();
@@ -188,7 +201,7 @@
         tg.showAlert("Заполни оба поля!");
         return;
       }
-      tg.sendData(JSON.stringify({ action: "add", word: w, text: t }));
+      sendToBot({ action: "add", word: w, text: t });
     }
 
     renderList();
