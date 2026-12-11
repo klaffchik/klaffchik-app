@@ -123,7 +123,13 @@
     tg.expand();
     tg.ready();
 
-    const commandsData = [
+        const commandsData = [
+      { ru: "главное меню", en: "/start", text: "Открыть главное меню управления" },
+      { ru: "настройки бота", en: "/settings", text: "Открыть настройки поведения в чате" },
+      { ru: "все мои команды", en: "/list", text: "Показать полный список команд" },
+      { ru: "добавить команду", en: "/add", text: "Создать новую RP-команду" },
+      { ru: "изменить команду", en: "/edit", text: "Редактировать название или текст" },
+      { ru: "удалить команду", en: "/del", text: "Удалить команду из списка" },
       { ru: "плюнуть", en: "/spit", text: "💦 {имя1} смачно плюнул(а) в {имя2} 💦!" },
       { ru: "обнять", en: "/hug", text: "🫂 {имя1} обнял(а) {имя2}!" },
       { ru: "крепко обнять", en: "/hug2", text: "🤗 {имя1} крепко-крепко обнял(а) {имя2} 🤍!" },
@@ -147,13 +153,23 @@
       { ru: "взять в ротик маленький", en: "/tiny", text: "🍌 {имя1} взял(а) в ротик маленький у {имя2}!" },
     ];
 
-        function copyText(txt) {
-      navigator.clipboard.writeText(txt);
-      tg.showConfirm("Скопировано: " + txt + "\n\nВыбрать чат, куда отправить?", function(ok) {
-        if (ok) {
-          tg.switchInlineQuery(txt);
-        }
-      });
+    let holdTimer = null;
+    let isHold = false;
+
+    function startHold(txt) {
+      isHold = false;
+      holdTimer = setTimeout(() => {
+        isHold = true;
+        navigator.clipboard.writeText(txt);
+        tg.showAlert("📋 Скопировано: " + txt);
+      }, 500);
+    }
+
+    function endHold(txt) {
+      clearTimeout(holdTimer);
+      if (!isHold) {
+        tg.switchInlineQuery(txt, ["users", "groups", "channels"]);
+      }
     }
 
     function switchTab(id, el) {
@@ -168,7 +184,7 @@
       const box = document.getElementById('cmdList');
       box.innerHTML = commandsData
         .filter(c => c.ru.includes(q) || c.en.includes(q))
-        .map(c => `<div class="cmd-item"><div class="cmd-left" onclick="copyText('${c.ru}')"><b>${c.ru}</b><span>${c.text}</span></div><div class="badge" onclick="copyText('${c.en}')">${c.en}</div></div>`)
+        .map(c => `<div class="cmd-item"><div class="cmd-left" ontouchstart="startHold('${c.ru}')" ontouchend="endHold('${c.ru}')" onmousedown="startHold('${c.ru}')" onmouseup="endHold('${c.ru}')"><b>${c.ru}</b><span>${c.text}</span></div><div class="badge" ontouchstart="startHold('${c.en}')" ontouchend="endHold('${c.en}')" onmousedown="startHold('${c.en}')" onmouseup="endHold('${c.en}')">${c.en}</div></div>`)
         .join('');
     }
 
