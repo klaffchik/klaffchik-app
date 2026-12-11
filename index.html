@@ -16,7 +16,7 @@
       --border: rgba(128, 128, 128, 0.15);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; user-select: none; -webkit-user-select: none; }
-    input { user-select: text; -webkit-user-select: text; }
+    input, select { user-select: text; -webkit-user-select: text; }
     body { background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 84px; -webkit-tap-highlight-color: transparent; }
     .header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
     .avatar { width: 48px; height: 48px; border-radius: 14px; background: var(--btn); color: var(--btn-text); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; flex-shrink: 0; }
@@ -66,6 +66,34 @@
   </div>
   <div id="settings" class="section active">
     <div class="card">
+      <div class="row">
+        <div class="row-info">
+          <span id="lbl_lang">🌐 Язык интерфейса</span>
+          <small id="sub_lang">Перевод панели управления</small>
+        </div>
+        <select id="langSelect" onchange="setLang(this.value)" style="background:var(--bg);color:var(--text);border:1px solid var(--border);padding:8px 10px;border-radius:10px;font-size:14px;outline:none;">
+          <option value="ru">🇷🇺 Русский</option>
+          <option value="en">🇬🇧 English</option>
+          <option value="es">🇪🇸 Español</option>
+          <option value="pt">🇧🇷 Português</option>
+          <option value="de">🇩🇪 Deutsch</option>
+          <option value="fr">🇫🇷 Français</option>
+          <option value="it">🇮🇹 Italiano</option>
+          <option value="uk">🇺🇦 Українська</option>
+          <option value="kk">🇰🇿 Қазақша</option>
+          <option value="be">🇧🇾 Беларуская</option>
+          <option value="uz">🇺🇿 Oʻzbekcha</option>
+          <option value="tr">🇹🇷 Türkçe</option>
+          <option value="ar">🇸🇦 العربية</option>
+          <option value="hi">🇮🇳 हिन्दी</option>
+          <option value="id">🇮🇩 Indonesia</option>
+          <option value="vi">🇻🇳 Tiếng Việt</option>
+          <option value="th">🇹🇭 ไทย</option>
+          <option value="ko">🇰🇷 한국어</option>
+          <option value="ja">🇯🇵 日本語</option>
+          <option value="zh">🇨🇳 中文</option>
+        </select>
+      </div>
       <div class="row">
         <div class="row-info">
           <span>🧹 Удалять слово-команду</span>
@@ -253,6 +281,49 @@
       document.getElementById('welcome').checked = savedCfg.welcome;
     }
 
+        const i18n = {
+      ru: ["Панель управления и RP-команды", "⚙️ Настройки", "📋 Команды", "➕ Создать", "🌐 Язык интерфейса", "Перевод панели управления", "🧹 Удалять слово-команду", "Бот удалит твоё сообщение после срабатывания", "↩️ Отвечать реплаем", "Отправлять ответ с привязкой к сообщению цели", "👋 Приветствовать новичков", "Автоматически встречать новых участников чата", "💾 Применить настройки в боте", "🔍 Поиск команды...", "➕ Сохранить команду в боте"],
+      en: ["Control Panel & RP Commands", "⚙️ Settings", "📋 Commands", "➕ Create", "🌐 Interface Language", "Translate control panel", "🧹 Delete command word", "Bot deletes your message after trigger", "↩️ Reply mode", "Send response as a reply to target", "👋 Welcome newcomers", "Automatically greet new chat members", "💾 Apply settings in bot", "🔍 Search command...", "➕ Save command in bot"],
+      es: ["Panel de control y comandos RP", "⚙️ Ajustes", "📋 Comandos", "➕ Crear", "🌐 Idioma de interfaz", "Traducir panel de control", "🧹 Borrar comando", "El bot borra tu mensaje al activarse", "↩️ Modo respuesta", "Responder citando el mensaje", "👋 Dar bienvenida", "Saludar automáticamente a nuevos", "💾 Aplicar ajustes en el bot", "🔍 Buscar comando...", "➕ Guardar comando"],
+      pt: ["Painel de controle e comandos RP", "⚙️ Ajustes", "📋 Comandos", "➕ Criar", "🌐 Idioma da interface", "Traduzir painel de controle", "🧹 Apagar comando", "O bot apaga sua mensagem ao ativar", "↩️ Modo resposta", "Enviar resposta marcando o alvo", "👋 Boas-vindas", "Saudar novos membros automaticamente", "💾 Aplicar ajustes no bot", "🔍 Buscar comando...", "➕ Salvar comando"],
+      de: ["Steuerung & RP-Befehle", "⚙️ Einstellungen", "📋 Befehle", "➕ Erstellen", "🌐 Sprache", "Bedienfeld übersetzen", "🧹 Befehl löschen", "Bot löscht deine Nachricht nach Auslösung", "↩️ Antwort-Modus", "Antwort als Reply senden", "👋 Neulinge begrüßen", "Neue Mitglieder automatisch begrüßen", "💾 Einstellungen speichern", "🔍 Befehl suchen...", "➕ Befehl speichern"],
+      fr: ["Panneau de contrôle et commandes RP", "⚙️ Paramètres", "📋 Commandes", "➕ Créer", "🌐 Langue", "Traduire le panneau", "🧹 Supprimer la commande", "Le bot supprime ton message", "↩️ Mode réponse", "Envoyer en réponse au message", "👋 Accueillir les nouveaux", "Saluer automatiquement les nouveaux", "💾 Appliquer dans le bot", "🔍 Rechercher...", "➕ Enregistrer"],
+      it: ["Pannello di controllo e comandi RP", "⚙️ Impostazioni", "📋 Comandi", "➕ Crea", "🌐 Lingua", "Traduci pannello", "🧹 Elimina comando", "Il bot elimina il tuo messaggio", "↩️ Modalità risposta", "Invia risposta citando il messaggio", "👋 Benvenuto ai nuovi", "Saluta automaticamente i nuovi", "💾 Applica nel bot", "🔍 Cerca comando...", "➕ Salva comando"],
+      uk: ["Панель керування та RP-команди", "⚙️ Налаштування", "📋 Команди", "➕ Створити", "🌐 Мова інтерфейсу", "Переклад панелі керування", "🧹 Видаляти слово-команду", "Бот видалить твоє повідомлення після спрацювання", "↩️ Відповідати реплаєм", "Надсилати відповідь із прив'язкою до повідомлення", "👋 Вітати новачків", "Автоматично зустрічати нових учасників", "💾 Застосувати налаштування", "🔍 Пошук команди...", "➕ Зберегти команду"],
+      kk: ["Басқару панелі және RP-командалар", "⚙️ Баптаулар", "📋 Командалар", "➕ Құру", "🌐 Интерфейс тілі", "Панельді аудару", "🧹 Команданы өшіру", "Бот хабарламаңызды өшіреді", "↩️ Реплаймен жауап беру", "Мақсатты хабарламаға жауап беру", "👋 Жаңаларды қарсы алу", "Жаңа қатысушыларды қарсы алу", "💾 Баптауларды сақтау", "🔍 Команда іздеу...", "➕ Команданы сақтау"],
+      be: ["Панэль кіравання і RP-каманды", "⚙️ Налады", "📋 Каманды", "➕ Стварыць", "🌐 Мова інтэрфейсу", "Пераклад панэлі кіравання", "🧹 Выдаляць слова-каманду", "Бот выдаліць тваё паведамленне", "↩️ Адказваць рэплаем", "Дасылаць адказ з прывязкай", "👋 Вітаць пачаткоўцаў", "Аўтаматычна сустракаць новых", "💾 Ужыць налады ў боце", "🔍 Пошук каманды...", "➕ Захаваць каманду"],
+      uz: ["Boshqaruv paneli va RP-buyruqlar", "⚙️ Sozlamalar", "📋 Buyruqlar", "➕ Yaratish", "🌐 Interfeys tili", "Panelni tarjima qilish", "🧹 Buyruqni oʻchirish", "Bot xabaringizni oʻchiradi", "↩️ Reply rejimi", "Xabarga javob tariqasida yuborish", "👋 Yangilarni kutib olish", "Yangi aʼzolarni kutib olish", "💾 Sozlamalarni saqlash", "🔍 Buyruq qidirish...", "➕ Buyruqni saqlash"],
+      tr: ["Kontrol Paneli ve RP Komutları", "⚙️ Ayarlar", "📋 Komutlar", "➕ Oluştur", "🌐 Arayüz Dili", "Kontrol panelini çevir", "🧹 Komutu sil", "Bot tetiklendikten sonra mesajını siler", "↩️ Yanıt modu", "Hedef mesaja yanıt olarak gönder", "👋 Yenileri karşıla", "Yeni üyeleri otomatik karşıla", "💾 Ayarları uygula", "🔍 Komut ara...", "➕ Komutu kaydet"],
+      ar: ["لوحة التحكم وأوامر RP", "⚙️ الإعدادات", "📋 الأوامر", "➕ إنشاء", "🌐 لغة الواجهة", "ترجمة لوحة التحكم", "🧹 حذف الأمر", "يحذف البوت رسالتك بعد التنفيذ", "↩️ وضع الرد", "إرسال الرد كإشارة للرسالة", "👋 الترحيب بالجدد", "الترحيب بالأعضاء الجدد تلقائياً", "💾 تطبيق الإعدادات", "🔍 بحث عن أمر...", "➕ حفظ الأمر"],
+      hi: ["कंट्रोल पैनल और RP कमांड", "⚙️ सेटिंग्स", "📋 कमांड", "➕ बनाएं", "🌐 भाषा", "पैनल का अनुवाद करें", "🧹 कमांड हटाएं", "बॉट आपका संदेश हटा देगा", "↩️ रिप्लाई मोड", "संदेश के उत्तर के रूप में भेजें", "👋 नए लोगों का स्वागत", "नए सदस्यों का स्वतः स्वागत करें", "💾 सेटिंग्स लागू करें", "🔍 कमांड खोजें...", "➕ कमांड सहेजें"],
+      id: ["Panel Kontrol & Perintah RP", "⚙️ Pengaturan", "📋 Perintah", "➕ Buat", "🌐 Bahasa Antarmuka", "Terjemahkan panel kontrol", "🧹 Hapus kata perintah", "Bot menghapus pesanmu setelah dipicu", "↩️ Mode balas", "Kirim balasan ke pesan target", "👋 Sambut anggota baru", "Sambut anggota baru otomatis", "💾 Terapkan pengaturan", "🔍 Cari perintah...", "➕ Simpan perintah"],
+      vi: ["Bảng điều khiển & Lệnh RP", "⚙️ Cài đặt", "📋 Lệnh", "➕ Tạo", "🌐 Ngôn ngữ", "Dịch bảng điều khiển", "🧹 Xóa từ lệnh", "Bot xóa tin nhắn của bạn sau khi chạy", "↩️ Chế độ trả lời", "Gửi phản hồi kèm tin nhắn đích", "👋 Chào mừng thành viên mới", "Tự động chào thành viên mới", "💾 Áp dụng cài đặt", "🔍 Tìm kiếm lệnh...", "➕ Lưu lệnh"],
+      th: ["แผงควบคุมและคำสั่ง RP", "⚙️ ตั้งค่า", "📋 คำสั่ง", "➕ สร้าง", "🌐 ภาษา", "แปลแผงควบคุม", "🧹 ลบคำสั่ง", "บอทจะลบข้อความของคุณ", "↩️ โหมดตอบกลับ", "ส่งคำตอบโดยอ้างอิงข้อความ", "👋 ต้อนรับสมาชิกใหม่", "ทักทายสมาชิกใหม่อัตโนมัติ", "💾 บันทึกการตั้งค่า", "🔍 ค้นหาคำสั่ง...", "➕ บันทึกคำสั่ง"],
+      ko: ["제어판 및 RP 명령어", "⚙️ 설정", "📋 명령어", "➕ 만들기", "🌐 인터페이스 언어", "제어판 번역", "🧹 명령어 삭제", "실행 후 메시지를 삭제합니다", "↩️ 답장 모드", "대상 메시지에 답장으로 전송", "👋 신규 멤버 환영", "새 멤버를 자동으로 환영합니다", "💾 봇에 설정 적용", "🔍 명령어 검색...", "➕ 봇에 명령어 저장"],
+      ja: ["コントロールパネル＆RPコマンド", "⚙️ 設定", "📋 コマンド", "➕ 作成", "🌐 表示言語", "パネルを翻訳", "🧹 コマンドを削除", "実行後にメッセージを削除します", "↩️ 返信モード", "対象メッセージに返信で送信", "👋 新規メンバー歓迎", "新しいメンバーを自動で歓迎", "💾 ボットに設定を適用", "🔍 コマンドを検索...", "➕ コマンドを保存"],
+      zh: ["控制面板与 RP 指令", "⚙️ 设置", "📋 指令", "➕ 创建", "🌐 界面语言", "翻译控制面板", "🧹 删除指令词", "触发后机器人删除你的消息", "↩️ 回复模式", "以回复目标消息的方式发送", "👋 欢迎新人", "自动欢迎新加入的成员", "💾 应用设置", "🔍 搜索指令...", "➕ 保存指令"]
+    };
+
+    function setLang(l) {
+      const t = i18n[l] || i18n.ru;
+      localStorage.setItem("klaff_lang", l);
+      document.getElementById("langSelect").value = l;
+      document.querySelector(".title p").textContent = t[0];
+      const tabs = document.querySelectorAll(".tab");
+      tabs[0].textContent = t[1]; tabs[1].textContent = t[2]; tabs[2].textContent = t[3];
+      document.getElementById("lbl_lang").textContent = t[4];
+      document.getElementById("sub_lang").textContent = t[5];
+      const rows = document.querySelectorAll("#settings .row-info");
+      rows[1].querySelector("span").textContent = t[6]; rows[1].querySelector("small").textContent = t[7];
+      rows[2].querySelector("span").textContent = t[8]; rows[2].querySelector("small").textContent = t[9];
+      rows[3].querySelector("span").textContent = t[10]; rows[3].querySelector("small").textContent = t[11];
+      document.querySelector("#settings .btn").textContent = t[12];
+      document.getElementById("searchInput").placeholder = t[13];
+      document.querySelector("#add .btn").textContent = t[14];
+    }
+
+    const savedLang = localStorage.getItem("klaff_lang") || "ru";
+    setLang(savedLang);
     renderList();
   </script>
 </body>
