@@ -153,22 +153,41 @@
       { ru: "взять в ротик маленький", en: "/tiny", text: "🍌 {имя1} взял(а) в ротик маленький у {имя2}!" },
     ];
 
-    let holdTimer = null;
+        let holdTimer = null;
     let isHold = false;
+
+    function showToast(msg) {
+      let t = document.getElementById("toast");
+      if (!t) {
+        t = document.createElement("div");
+        t.id = "toast";
+        t.style.cssText = "position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(24,24,27,0.92);color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;font-weight:500;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,0.3);transition:opacity 0.25s;pointer-events:none;";
+        document.body.appendChild(t);
+      }
+      t.textContent = msg;
+      t.style.opacity = "1";
+      clearTimeout(t.hideTimer);
+      t.hideTimer = setTimeout(() => { t.style.opacity = "0"; }, 1400);
+    }
 
     function startHold(txt) {
       isHold = false;
       holdTimer = setTimeout(() => {
         isHold = true;
         navigator.clipboard.writeText(txt);
-        tg.showAlert("📋 Скопировано: " + txt);
-      }, 500);
+        showToast("📋 Скопировано: " + txt);
+      }, 450);
     }
 
     function endHold(txt) {
       clearTimeout(holdTimer);
       if (!isHold) {
-        tg.switchInlineQuery(txt, ["users", "groups", "channels"]);
+        const sys = ["/start", "/settings", "/list", "/add", "/edit", "/del", "главное меню", "настройки бота", "все мои команды", "добавить команду", "изменить команду", "удалить команду"];
+        if (sys.includes(txt)) {
+          sendToBot({ action: "cmd", cmd: txt });
+        } else {
+          tg.switchInlineQuery(txt, ["groups"]);
+        }
       }
     }
 
