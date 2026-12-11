@@ -199,10 +199,11 @@
       t.hideTimer = setTimeout(() => { t.style.opacity = "0"; }, 1400);
     }
 
-    function onTap(txt) {
+        function onTap(txt) {
       const sys = ["/start", "/settings", "/list", "/add", "/edit", "/del", "главное меню", "настройки бота", "все мои команды", "добавить команду", "изменить команду", "удалить команду"];
       if (sys.includes(txt)) {
-        sendToBot({ action: "cmd", cmd: txt });
+        const map = {"главное меню": "/start", "настройки бота": "/settings", "все мои команды": "/list", "добавить команду": "/add", "изменить команду": "/edit", "удалить команду": "/del"};
+        tg.switchInlineQuery(map[txt] || txt, ["bots", "groups"]);
       } else {
         tg.switchInlineQuery(txt, ["groups"]);
       }
